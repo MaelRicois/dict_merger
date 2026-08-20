@@ -5,3 +5,5 @@ numpy>=1.24.0
 pyproj>=3.6.0
 rasterio>=1.3.0
 rapidocr-onnxruntime>=1.3.0
+torch>=2.0.0
+kornia>=0.7.0

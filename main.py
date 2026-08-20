@@ -269,6 +269,34 @@ def run_assemblies(export_dir: Path, report: RunReport) -> None:
         if rc != 0:
             raise RuntimeError(f"assemble_dict_plans a echoue (code {rc})")
         report.steps.append("assemble_dict_plans")
+
+        # Recalage LoFTR securise → BBox officielle Enedis (si seuils OK)
+        print("\n=== Recalage LoFTR Enedis (seuils securite) ===", flush=True)
+        try:
+            from ai_matcher import refine_enedis_assemble_bbox
+
+            loftr = refine_enedis_assemble_bbox(export_dir)
+            if loftr.ok:
+                print(
+                    f"  OK LoFTR : dE={loftr.dx_m:+.2f} m  dN={loftr.dy_m:+.2f} m  "
+                    f"inliers={loftr.n_inliers}  rmse={loftr.ransac_rmse_px:.2f}px  "
+                    f"rot={loftr.dtheta_deg:+.2f}° → BBox officielle mise a jour",
+                    flush=True,
+                )
+                report.steps.append("loftr_enedis:ok")
+            else:
+                print(
+                    f"  REJET LoFTR (BBox V1 conservee) : "
+                    f"inliers={loftr.n_inliers} rot={loftr.dtheta_deg:+.2f}° "
+                    f"rmse={loftr.ransac_rmse_px:.2f}px",
+                    flush=True,
+                )
+                for n in loftr.notes[-3:]:
+                    print(f"    · {n}", flush=True)
+                report.steps.append("loftr_enedis:reject")
+        except Exception as exc:
+            print(f"  [warn] LoFTR Enedis ignore : {exc}", flush=True)
+            report.steps.append(f"loftr_enedis:error")
     else:
         print("\n[skip] Aucune dalle Enedis -> assemblage fond ignore", flush=True)
 
