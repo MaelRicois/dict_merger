@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DICT Merger
 
-## Getting Started
+Application web Next.js pour importer des PDF DICT (plans de réseaux), les convertir en calques et les superposer sur une carte interactive MapLibre GL.
 
-First, run the development server:
+## Fonctionnalités MVP
+
+- Carte plein écran MapLibre (fond **Satellite ESRI** ou **OSM**)
+- Import multi-fichiers PDF via glisser-déposer (`pdfjs-dist`)
+- Panneau de calques : liste, opacité, visibilité, suppression
+- Géoréférencement manuel : position (lng/lat), échelle, rotation
+- Clic droit sur la carte pour placer le centre du calque sélectionné
+
+## Démarrage
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrir [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Next.js (App Router) + TypeScript + Tailwind CSS
+- MapLibre GL
+- pdfjs-dist
+- react-dropzone
 
-## Learn More
+## Script Python — extraction des plans DICT / Enedis
 
-To learn more about Next.js, take a look at the following resources:
+Extrait les dalles Enedis (pages 9–14) : PNG 300 DPI sans légende + JSON des points PR WGS84.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+cd scripts
+py -m pip install -r requirements.txt
+py extract_dict_plans.py "chemin/vers/Reponse_ENEDIS....pdf" -o ./export_enedis
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Options : `--page-start 9 --page-end 14`, `--crop-left 0.22`, `--crop-bottom 0.08`, `--dpi 300`.
 
-## Deploy on Vercel
+## Assemblage des dalles
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+py assemble_dict_plans.py -i ../export
+py assemble_dict_plans.py -i ../export --mpp 0.05
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Sorties dans `export/` :
+- `plan_de_synthese_assemble.png`
+- `plan_de_synthese_assemble.json` (bounds + `maplibre_coordinates`)
+- `plan_de_synthese_assemble.pgw`
+- GeoTIFF si `rasterio` est installé

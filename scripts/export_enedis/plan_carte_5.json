@@ -1,0 +1,41 @@
+{
+  "source_pdf": "2026011000029D_Reponse_ENEDIS-DRAQN-GEX-Gironde_467820579.pdf",
+  "page": 13,
+  "carte": 5,
+  "crs": "EPSG:4326",
+  "crs_label": "WGS84 (lon;lat)",
+  "control_points": {
+    "PR2": {
+      "lon": -0.502881,
+      "lat": 44.823124
+    },
+    "PR1": {
+      "lon": -0.502797,
+      "lat": 44.823085
+    },
+    "PR3": {
+      "lon": -0.502834,
+      "lat": 44.82311
+    }
+  },
+  "pr_complete": true,
+  "crop": {
+    "left_pct": 0.22,
+    "bottom_pct": 0.08,
+    "pdf_rect": {
+      "x0": 262.02,
+      "y0": 0.0,
+      "x1": 1191.0,
+      "y1": 774.64
+    },
+    "page_size_pt": {
+      "width": 1191.0,
+      "height": 842.0
+    }
+  },
+  "image": {
+    "width_px": 3872,
+    "height_px": 3228,
+    "dpi": 300
+  }
+}
